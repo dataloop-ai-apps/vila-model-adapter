@@ -227,21 +227,21 @@ class ModelAdapter(dl.BaseModelAdapter):
             return False
 
     def _get_video_base64_from_dataloop_url(self, video_url: str) -> str:
-        """Downloads a video from a Dataloop URL and returns it as a base64 data URI."""
+        """Downloads a video from a DDOE URL and returns it as a base64 data URI."""
         try:
             # Extract item ID from URL after "items/"
             item_id = video_url.split("items/")[1].split("/")[0]
             item = dl.items.get(item_id=item_id)
             if not item.mimetype.startswith("video"): # Allow various video types initially
-                raise ValueError(f"Dataloop item must be a video, got {item.mimetype}")
+                raise ValueError(f"DDOE item must be a video, got {item.mimetype}")
             binaries = item.download(save_locally=False)
             video_bytes = binaries.getvalue()
             # NOTE: Assuming mp4 for the data URI type, might need adjustment if other types are common
             encoded_video = base64.b64encode(video_bytes).decode('utf-8')
             return f"data:video/mp4;base64,{encoded_video}"
         except (ValueError, OSError, IOError) as e:
-            logger.error(f"Error downloading video from dataloop ({video_url})", exc_info=True)
-            raise ValueError("Error downloading video from dataloop") from e
+            logger.error(f"Error downloading video from DDOE ({video_url})", exc_info=True)
+            raise ValueError("Error downloading video from DDOE") from e
 
     def _get_image_base64(self, image_path: str) -> str:
         """Read an image from *image_path* and return a base-64 encoded string."""
@@ -249,7 +249,7 @@ class ModelAdapter(dl.BaseModelAdapter):
             return base64.b64encode(img_fd.read()).decode("utf-8")
 
     def _process_text_for_videos(self, text_value: str) -> list:
-        """Processes text to find video links (markdown & Dataloop raw), converts DL links to base64."""
+        """Processes text to find video links (markdown & DDOE raw), converts DL links to base64."""
         processed_content = []
         # Regex pattern to detect video markdown links – case insensitive.
         video_md_pattern = re.compile(r"\[video_url\]\(([^)]+)\)", re.IGNORECASE)
@@ -262,13 +262,13 @@ class ModelAdapter(dl.BaseModelAdapter):
 
         # Add markdown video links
         for link in md_video_links:
-            # Check if the markdown link is a Dataloop URL
+            # Check if the markdown link is a DDOE URL
             if "dataloop.ai/api/v1/items/" in link:
                 try:
                     data_uri = self._get_video_base64_from_dataloop_url(link)
                     processed_content.append({"type": "video_url", "video_url": {"url": data_uri}})
                 except (ValueError, OSError, IOError) as e:
-                    logger.warning(f"Skipping Dataloop video link {link} due to error: {e}")
+                    logger.warning(f"Skipping DDOE video link {link} due to error: {e}")
             else:
                 processed_content.append({"type": "video_url", "video_url": {"url": link}})
 
@@ -277,13 +277,13 @@ class ModelAdapter(dl.BaseModelAdapter):
     def predict(self, batch, **kwargs):
         """Run inference on a batch of *PromptItem*s using the local VILA server.
 
-        The method converts the Dataloop *PromptItem* structure to the message
+        The method converts the DDOE *PromptItem* structure to the message
         format expected by the OpenAI compatible endpoint exposed by the VILA
         server (see ``server.py``). It supports plain text, images and videos
         (either provided as URLs or embedded via Markdown such as
         ``[video_url](https://example.com/video.mp4)``).
 
-        Dataloop video URLs are automatically converted to base64 data URIs.
+        DDOE video URLs are automatically converted to base64 data URIs.
         """
         add_metadata = self.configuration.get("add_metadata")
         model_name = self.model_entity.name
@@ -311,7 +311,7 @@ class ModelAdapter(dl.BaseModelAdapter):
                         elif element.get("type") == "video_url":
                             video_info = element.get("video_url", {})
                             original_url = video_info.get("url")
-                            # Check if it's a Dataloop URL that needs conversion
+                            # Check if it's a DDOE URL that needs conversion
                             if original_url and "dataloop.ai/api/v1/items/" in original_url:
                                 try:
                                     data_uri = self._get_video_base64_from_dataloop_url(original_url)
@@ -319,9 +319,9 @@ class ModelAdapter(dl.BaseModelAdapter):
                                     new_video_info["url"] = data_uri
                                     new_content_list.append({"type": "video_url", "video_url": new_video_info})
                                 except (ValueError, OSError, IOError) as e:
-                                    logger.warning(f"Skipping Dataloop video URL {original_url} due to error: {e}")
+                                    logger.warning(f"Skipping DDOE video URL {original_url} due to error: {e}")
                             else:
-                                # Pass through non-Dataloop or already processed video URLs
+                                # Pass through non-DDOE or already processed video URLs
                                 new_content_list.append(element)
                         else:
                             # Pass through other elements (e.g., images) unchanged
@@ -364,6 +364,6 @@ class ModelAdapter(dl.BaseModelAdapter):
                         "model_id": self.model_entity.id,
                     },
                 )
-        # Return an empty list to conform to the Dataloop SDK expectations
+        # Return an empty list to conform to the DDOE SDK expectations
         return []
 

@@ -1,6 +1,6 @@
-# VILA Model Adapter for Dataloop
+# VILA Model Adapter for DDOE
 
-This Dataloop model adapter integrates the VILA (Vision-Language) model, enabling advanced multimodal capabilities for processing text, images, and videos in Dataloop platform.
+This DDOE model adapter integrates the VILA (Vision-Language) model, enabling advanced multimodal capabilities for processing text, images, and videos in DDOE platform.
 
 ## Overview
 
@@ -11,7 +11,7 @@ VILA (Vision-Language) is a family of open vision-language models designed for e
 - Multi-image reasoning
 - In-context learning
 
-This adapter allows you to use VILA models within the Dataloop platform for AI-assisted annotation, content generation, and multimodal reasoning.
+This adapter allows you to use VILA models within the DDOE platform for AI-assisted annotation, content generation, and multimodal reasoning.
 
 ## Features
 
@@ -38,9 +38,9 @@ This adapter allows you to use VILA models within the Dataloop platform for AI-a
 - NVILA-8B / NVILA-8B-Lite
 - VILA1.5-3B, VILA1.5-8B, VILA1.5-13B, VILA1.5-40B
 
-## Usage in Dataloop
+## Usage in DDOE
 
-1. Create a model in Dataloop
+1. Create a model in DDOE
 2. Select "VILA Chat Completion" as the model adapter
 3. Configure the adapter with appropriate settings
 4. Deploy the model

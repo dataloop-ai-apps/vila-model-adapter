@@ -184,14 +184,14 @@ def load_video(video_url: str) -> str:
 
     Args:
         video_url: The URL (http/https) or base64 data URI (data:video/mp4;base64,...) of the video.
-                   Supports standard URLs and specific Dataloop AI platform URLs.
+                   Supports standard URLs and specific DDOE AI platform URLs.
 
     Returns:
         The file path to the temporary video file.
 
     Raises:
         ValueError: If the URL format is unsupported, download fails, data is invalid,
-                    or the Dataloop item is not an mp4 video.
+                    or the DDOE item is not an mp4 video.
     """
     video_bytes = None
     try:
