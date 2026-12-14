@@ -12,7 +12,7 @@
       "Video"
     ],
     "License": "Apache 2.0",
-    "Deployed By": "DDOE"
+    "Deployed By": "Dataloop"
   },
   "displayName": "VILA Model Adapter",
   "description": "VILA Vision Language Model adapter for multimodal (text, image, video) processing by NVlabs (NVIDIA). VILA is a family of efficient vision language models designed for multi-image and video understanding.",
